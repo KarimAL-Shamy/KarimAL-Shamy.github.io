@@ -2,16 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#070a13">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pathfinding &amp; Grid Search Visualizer | Karim Hassan</title>
     <meta name="description" content="Interactive A* and BFS Grid Search Algorithm Visualizer by Karim Hassan featuring multi-sized agents, heuristic metrics, and terrain constraints.">
     <meta name="author" content="Karim Hassan">
-    <link rel="icon" type="image/svg+xml" href="../../img/kh-logo.svg">
 
-    <!-- Material Design Icons (Local) -->
+    <!-- Material Design Icons -->
     <link rel="stylesheet" href="../../fonts/mdi/css/materialdesignicons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.2.96/css/materialdesignicons.min.css">
 
     <!-- Visualizer Styles -->
     <link rel="stylesheet" href="css/style.css">
@@ -23,9 +21,9 @@
 
     <!-- 2. Fixed Top-Left Navigation (Back to Portfolio + Global Zen Mode) -->
     <div class="top-nav-wrap">
-        <a href="../../index.html#projects" class="floating-btn back-btn">&#8592; Back to Portfolio</a>
-        <button id="btn_zen_mode" type="button" class="floating-btn icon-btn" title="Toggle All Menus / Zen Mode (H)" aria-label="Toggle UI visibility">
-            <i class="mdi mdi-eye-off" aria-hidden="true"></i>
+        <a href="../../index.html#gallery" class="floating-btn back-btn">&#8592; Back to Portfolio</a>
+        <button id="btn_zen_mode" class="floating-btn icon-btn" title="Toggle All Menus / Zen Mode (H)">
+            <i class="mdi mdi-eye-off-outline"></i>
         </button>
     </div>
 
@@ -56,8 +54,8 @@
                 <div class="control-group">
                     <label for="select_algo">Search Algorithm</label>
                     <select id="select_algo" class="control-select">
-                        <option value="astar" selected>A* (A2) — Heuristic</option>
-                        <option value="bfs">BFS (A1) — Breadth-First</option>
+                        <option value="astar" selected>A* Search (Heuristic)</option>
+                        <option value="bfs">BFS - Breadth-First Search</option>
                     </select>
                 </div>
 
@@ -147,8 +145,8 @@
     </div>
 
     <!-- 4. Floating Mini-Launcher Pill (Visible by default so controls are hidden on open) -->
-    <button id="pill_open_controls" type="button" class="floating-pill-launcher top-center" style="display: inline-flex;">
-        <i class="mdi mdi-tune-vertical" aria-hidden="true"></i> Controls <i class="mdi mdi-chevron-down" aria-hidden="true"></i>
+    <button id="pill_open_controls" class="floating-pill-launcher top-center" style="display: inline-flex;">
+        <i class="mdi mdi-tune"></i> Controls <i class="mdi mdi-chevron-down"></i>
     </button>
 
     <!-- 5. Floating Telemetry HUD (Bottom-Left) -->

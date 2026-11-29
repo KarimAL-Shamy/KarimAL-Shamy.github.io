@@ -1,65 +1,61 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0B0F19" />
-  <title>Sorting Visualizer | Karim Hassan</title>
-  <meta name="description" content="Interactive web visualizer comparing Bubble, Selection, Insertion, Merge, Quick, and Heap sort algorithms in real time." />
-  <link rel="icon" type="image/svg+xml" href="../../img/kh-logo.svg" />
-  <link rel="stylesheet" href="css/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Visualizer | Karim Al-Shamy</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <a href="../../index.html#projects" class="back-pill">&#8592; Back to Portfolio</a>
-      <h1 class="app-title">Sorting Visualizer</h1>
-    </div>
-    <div class="algo-pills" id="algo-buttons" role="group" aria-label="Choose sorting algorithm"></div>
-  </header>
+    <a href="../../index.html#gallery" style="position: fixed; top: 16px; left: 16px; z-index: 1000; color: #04c2c9; text-decoration: none; font-size: 13px; font-weight: 600; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid rgba(4, 194, 201, 0.4); border-radius: 20px; background: rgba(11, 15, 25, 0.85); backdrop-filter: blur(8px); text-transform: none; letter-spacing: normal; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">&#8592; Back to Portfolio</a>
 
-  <section class="control-deck" aria-label="Visualizer controls">
-    <div class="sliders">
-      <label class="slider-group">
-        <span>Array size</span>
-        <input id="input-size" type="range" min="16" max="140" step="2" value="64" />
-        <strong id="size-value">64</strong>
-      </label>
-      <label class="slider-group">
-        <span>Speed</span>
-        <input id="input-speed" type="range" min="1" max="6" step="1" value="4" />
-        <strong id="speed-value">4×</strong>
-      </label>
-    </div>
+    <header>
+        <nav>
+            <div class="array-inputs">
+                <p>Size of the array:</p>
+                <input id="a_size" type="range" min=20 max=150 step=1 value=80>
+                <p>Speed of the algorithm:</p>
+                <input id="a_speed" type="range" min=1 max=5 step=1 value=4>
+                <button id="a_generate">Generate New Array!</button>
+            </div>
 
-    <div class="action-buttons">
-      <button type="button" class="btn btn-primary" id="btn-play">Start sort</button>
-      <button type="button" class="btn btn-secondary" id="btn-shuffle">New array</button>
-      <button type="button" class="btn btn-secondary" id="btn-stop" disabled>Reset</button>
-    </div>
-  </section>
+            <div class="header_right">
+                <p class="nav-heading">Sorting visualizer</p>
 
-  <main class="stage-wrap">
-    <div id="array-stage" class="array-stage" role="img" aria-label="Sorting visualization bars"></div>
-  </main>
+                <div class="algos">
+                    <button >Bubble</button>
+                    <button >Selection</button>
+                    <button >Insertion</button>
+                    <button >Merge</button>
+                    <button >Quick</button>
+                    <button >Heap</button>
+                </div>
+            </div>
 
-  <footer class="telemetry-bar">
-    <div class="telemetry-stats">
-      <span class="status-chip" id="stat-status" data-status="ready">Ready</span>
-      <span class="stat-item">Algorithm:<strong id="stat-algo">Quick Sort</strong></span>
-      <span class="stat-item">Complexity:<strong id="stat-complexity">O(n log n)</strong></span>
-      <span class="stat-item">Comparisons:<strong id="stat-comparisons">0</strong></span>
-      <span class="stat-item">Writes:<strong id="stat-writes">0</strong></span>
-    </div>
-    <div class="legend" aria-label="Bar color legend">
-      <span class="legend-item"><span class="swatch swatch--idle"></span>Unsorted</span>
-      <span class="legend-item"><span class="swatch swatch--compare"></span>Comparing</span>
-      <span class="legend-item"><span class="swatch swatch--write"></span>Swapping / Writing</span>
-      <span class="legend-item"><span class="swatch swatch--sorted"></span>Sorted</span>
-    </div>
-  </footer>
+        </nav>
+    </header>
 
-  <script type="module" src="scripts/app.js"></script>
+    <section>
+        <div id="array_container">
+        </div>
+    </section>
+
+    <footer>
+
+    </footer>
+
+    <script src="./scripts/main.js"></script>   <!--This should be at the end of body and should be loaded before sorts.js-->
+    <script src="./scripts/visualizations.js"></script>  <!--This should be loaded after main.js-->
+
+    <script src="./scripts/Algrothims/bubble_sort.js"></script>
+    <script src="./scripts/Algrothims/selection_sort.js"></script>
+    <script src="./scripts/Algrothims/insertion_sort.js"></script>
+    <script src="./scripts/Algrothims/merge_sort.js"></script>
+    <script src="./scripts/Algrothims/quick_sort.js"></script>
+    <script src="./scripts/Algrothims/heap_sort.js"></script>
 </body>
+
 </html>

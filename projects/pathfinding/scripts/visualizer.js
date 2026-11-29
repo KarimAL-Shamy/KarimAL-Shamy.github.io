@@ -323,22 +323,11 @@ class Visualizer {
     }
 
     bindEvents() {
-        let activePointerId = null;
-
         const onDown = (evt) => {
-            if (evt.pointerType === 'mouse' && evt.button !== 0) return;
-            if (activePointerId !== null) return; // Multi-touch protection
-
             const coords = this.getGridCoords(evt);
             if (!coords) return;
             evt.preventDefault();
-
-            activePointerId = evt.pointerId;
             this.isDragging = true;
-
-            try {
-                this.canvas.setPointerCapture(evt.pointerId);
-            } catch {}
 
             // Direct click on existing Start or Goal marker initiates drag for that specific marker
             const isNearStart = (coords.x >= this.sx && coords.x < this.sx + this.agentSize &&
@@ -352,16 +341,18 @@ class Visualizer {
                 this.dragTarget = 'goal';
             } else {
                 if (this.sx === -1) {
+                    // Start not set yet -> set Start
                     this.sx = coords.x;
                     this.sy = coords.y;
                     this.dragTarget = 'start';
                 } else if (this.gx === -1) {
+                    // Start already set, but Goal not set -> set Goal
                     this.gx = coords.x;
                     this.gy = coords.y;
                     this.dragTarget = 'goal';
                 } else {
-                    // Alternating Start & Goal placement:
-                    // 1st click sets new Start and clears Goal; 2nd click sets new Goal
+                    // Both Start and Goal are already placed!
+                    // Requirement: 1st click sets new Start and clears Goal; 2nd click sets new Goal
                     this.sx = coords.x;
                     this.sy = coords.y;
                     this.gx = -1;
@@ -381,8 +372,6 @@ class Visualizer {
         };
 
         const onMove = (evt) => {
-            if (this.isDragging && evt.pointerId !== activePointerId) return;
-
             const coords = this.getGridCoords(evt);
             if (!coords) {
                 this.hoverX = -1;
@@ -430,33 +419,30 @@ class Visualizer {
             this.render();
         };
 
-        const onUp = (evt) => {
-            if (evt.pointerId !== activePointerId) return;
-            try {
-                this.canvas.releasePointerCapture(evt.pointerId);
-            } catch {}
-            activePointerId = null;
-            this.isDragging = false;
-            this.dragTarget = null;
+        const onUp = () => {
+            if (this.isDragging) {
+                this.isDragging = false;
+                this.dragTarget = null;
+            }
         };
 
-        // Unified Pointer Events (Desktop mouse + mobile touch)
-        this.canvas.addEventListener('pointerdown', onDown);
-        this.canvas.addEventListener('pointermove', onMove);
-        this.canvas.addEventListener('pointerup', onUp);
-        this.canvas.addEventListener('pointercancel', onUp);
+        // Desktop Mouse Listeners
+        this.canvas.addEventListener('mousedown', onDown);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
 
-        // Debounced Resize Listener
-        let resizeTimer = null;
+        // Touch Listeners
+        this.canvas.addEventListener('touchstart', onDown, { passive: false });
+        this.canvas.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onUp);
+
+        // Resize Listener
         window.addEventListener('resize', () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => {
-                if (this.map && this.sectorManager) {
-                    this.recalculateDimensions();
-                    this.renderBackgroundCache();
-                    this.render();
-                }
-            }, 120);
+            if (this.map && this.sectorManager) {
+                this.recalculateDimensions();
+                this.renderBackgroundCache();
+                this.render();
+            }
         });
     }
 }

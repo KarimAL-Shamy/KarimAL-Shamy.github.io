@@ -446,8 +446,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('zen-mode');
         const isZen = document.body.classList.contains('zen-mode');
         btnZenMode.innerHTML = isZen
-            ? '<i class="mdi mdi-eye" aria-hidden="true"></i>'
-            : '<i class="mdi mdi-eye-off" aria-hidden="true"></i>';
+            ? '<i class="mdi mdi-eye-outline"></i>'
+            : '<i class="mdi mdi-eye-off-outline"></i>';
         btnZenMode.title = isZen ? 'Show All UI (H)' : 'Hide All UI / Zen Mode (H)';
     });
 
