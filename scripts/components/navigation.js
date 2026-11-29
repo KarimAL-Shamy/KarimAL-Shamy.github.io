@@ -87,8 +87,7 @@ export class NavigationController {
         e.preventDefault();
         this.closeDrawer();
         this.setActive(targetId);
-        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        targetEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
     }

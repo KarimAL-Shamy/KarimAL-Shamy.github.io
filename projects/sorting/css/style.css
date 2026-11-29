@@ -193,7 +193,7 @@ a {
   transform: scale(0.97);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .back-pill:hover {
     background: var(--cyan);
     color: #071018;

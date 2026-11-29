@@ -258,6 +258,36 @@ function renderCertificates(deckContainer) {
     .join('');
 }
 
+function initMicroInteractions() {
+  const hand = document.querySelector('.waving-hand');
+  if (hand) {
+    let handTimer = null;
+    hand.addEventListener('click', () => {
+      hand.classList.remove('is-burst');
+      void hand.offsetWidth;
+      hand.classList.add('is-burst');
+      clearTimeout(handTimer);
+      handTimer = setTimeout(() => {
+        hand.classList.remove('is-burst');
+      }, 1550);
+    });
+  }
+
+  const avatar = document.querySelector('.bio-avatar');
+  if (avatar) {
+    let avatarTimer = null;
+    avatar.addEventListener('click', () => {
+      avatar.classList.remove('is-spinning');
+      void avatar.offsetWidth;
+      avatar.classList.add('is-spinning');
+      clearTimeout(avatarTimer);
+      avatarTimer = setTimeout(() => {
+        avatar.classList.remove('is-spinning');
+      }, 650);
+    });
+  }
+}
+
 /**
  * Bootstraps the portfolio page for a given theme preset.
  */
@@ -292,6 +322,7 @@ export function bootPortfolio({
     storageKey
   });
   initClipboardButtons(document, sound);
+  initMicroInteractions();
 
   // 3. Wire interactive components
   const heroCanvas = new HeroCanvas(document.querySelector('[data-hero-canvas]'), {

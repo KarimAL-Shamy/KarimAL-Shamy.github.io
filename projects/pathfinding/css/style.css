@@ -126,7 +126,7 @@ button, a {
   transform: scale(0.97);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .floating-btn:hover {
     background: var(--accent-teal);
     color: #070a13;
@@ -164,7 +164,7 @@ button, a {
     box-shadow 180ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .floating-pill-launcher:hover {
     background: var(--accent-teal);
     color: #070a13;
@@ -664,14 +664,6 @@ body.zen-mode #pill_open_info {
     max-height: calc(100dvh - 80px);
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .floating-panel,
-  .floating-btn,
-  .floating-pill-launcher {
-    transition: opacity 160ms ease;
   }
 }
 

@@ -9,7 +9,7 @@
  * Performance & Accessibility:
  * - Auto-pauses when off-screen (IntersectionObserver) or backgrounded (visibilitychange)
  * - Debounced ResizeObserver
- * - Renders a clean static frame under prefers-reduced-motion: reduce
+ * - Smooth continuous motion with pointer-driven proximity illumination
  */
 
 function distToSegment(px, py, x1, y1, x2, y2) {
@@ -35,9 +35,6 @@ export class HeroCanvas {
     this.isVisible = true;
     this.rafId = null;
     this.lastTime = 0;
-    this.reducedMotion = Boolean(
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
 
     this.points = [];
     this.pulses = [];
@@ -56,12 +53,7 @@ export class HeroCanvas {
   _init() {
     this._resize();
     this._bindEvents();
-
-    if (this.reducedMotion) {
-      this._drawFrame(0);
-    } else {
-      this._start();
-    }
+    this._start();
   }
 
   _bindEvents() {
@@ -76,7 +68,7 @@ export class HeroCanvas {
         clearTimeout(timer);
         timer = setTimeout(() => {
           this._resize();
-          if (this.reducedMotion) this._drawFrame(0);
+          this._drawFrame(0);
         }, 120);
       });
       this.resizeObserver.observe(this.canvas.parentElement || this.canvas);
@@ -87,7 +79,7 @@ export class HeroCanvas {
         (entries) => {
           for (const entry of entries) {
             this.isVisible = entry.isIntersecting;
-            if (this.isVisible && !document.hidden && !this.reducedMotion) {
+            if (this.isVisible && !document.hidden) {
               this._start();
             } else {
               this._stop();
@@ -116,7 +108,7 @@ export class HeroCanvas {
   _onVisibilityChange() {
     if (document.hidden) {
       this._stop();
-    } else if (this.isVisible && !this.reducedMotion) {
+    } else if (this.isVisible) {
       this._start();
     }
   }
@@ -219,7 +211,7 @@ export class HeroCanvas {
   }
 
   _tick(now) {
-    const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+    const dt = Math.max(0, Math.min((now - this.lastTime) / 1000, 0.05));
     this.lastTime = now;
     this._drawFrame(dt);
     this.rafId = requestAnimationFrame(this._tick);
@@ -239,7 +231,8 @@ export class HeroCanvas {
 
     const cx = this.width / 1.8;
     const cy = this.height / 1.8;
-    const angularStep = ((Math.PI / 180) / 20) * (dt * 60 || 0);
+    const frameScale = dt > 0 ? dt * 60 : 1;
+    const angularStep = ((Math.PI / 180) / 20) * frameScale;
     const cos = Math.cos(angularStep);
     const sin = Math.sin(angularStep);
 
@@ -271,10 +264,10 @@ export class HeroCanvas {
         ? distToSegment(this.mouse.x, this.mouse.y, pt.x, pt.y, px, py)
         : 9999;
 
-      if (dMouse < 48) {
-        pt.brightness = Math.min(0.38, pt.brightness + 0.025);
+      if (dMouse < 58) {
+        pt.brightness = Math.min(0.5, pt.brightness + 0.03 * frameScale);
       } else {
-        pt.brightness = Math.max(0.09, pt.brightness - 0.012);
+        pt.brightness = Math.max(0.1, pt.brightness - 0.012 * frameScale);
       }
 
       ctx.strokeStyle = `rgba(255, 255, 255, ${pt.brightness.toFixed(3)})`;

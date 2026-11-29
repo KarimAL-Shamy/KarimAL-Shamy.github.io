@@ -9,7 +9,7 @@
  * - Deferred pointer capture (> 6px) keeps tapping "View Certificate" instantaneous
  * - Multi-touch protection (ignores secondary pointers mid-drag)
  * - Autoplay circular SVG progress ring with pause on hover, pause on lightbox, pause on hidden tab
- * - Full WAI-ARIA carousel semantics & prefers-reduced-motion compliance
+ * - Full WAI-ARIA carousel semantics
  */
 
 import { SpringValue, VelocityTracker, projectMomentum } from '../core/spring.js';
@@ -138,10 +138,6 @@ export class CertificateDeck {
     this.total = this.cardEls.length;
     this.currentIndex = 0;
 
-    this.reducedMotion = Boolean(
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-
     // Independent live springs per card for true mid-flight interruptibility
     this.springs = this.cardEls.map(() => ({
       x: new SpringValue(0, { dampingRatio: 0.86, response: 0.42 }),
@@ -149,7 +145,8 @@ export class CertificateDeck {
       rot: new SpringValue(0, { dampingRatio: 0.82, response: 0.44 }),
       scale: new SpringValue(1, { dampingRatio: 0.9, response: 0.4, precision: 0.001 }),
       opacity: new SpringValue(1, { dampingRatio: 1.0, response: 0.3, precision: 0.005 }),
-      exiting: false
+      exiting: false,
+      repositionTimer: null
     }));
 
     // Gesture tracking
@@ -165,7 +162,7 @@ export class CertificateDeck {
     this.velocityTracker = new VelocityTracker();
 
     // Autoplay & animation loop state
-    this.autoplay = !this.reducedMotion;
+    this.autoplay = true;
     this.autoplayPausedByHover = false;
     this.autoplayStartTime = performance.now();
     this.physicsRafId = null;
@@ -260,7 +257,17 @@ export class CertificateDeck {
     };
   }
 
+  _clearRepositionTimers() {
+    for (let i = 0; i < this.springs.length; i++) {
+      if (this.springs[i].repositionTimer !== null) {
+        clearTimeout(this.springs[i].repositionTimer);
+        this.springs[i].repositionTimer = null;
+      }
+    }
+  }
+
   _applyTargets(animate = true, velocityMap = null) {
+    this._clearRepositionTimers();
     for (let idx = 0; idx < this.total; idx++) {
       const distance = (idx - this.currentIndex + this.total) % this.total;
       const pose = this._restingPose(distance);
@@ -271,7 +278,7 @@ export class CertificateDeck {
       el.style.pointerEvents = pose.interactive ? 'auto' : 'none';
       el.setAttribute('aria-hidden', pose.interactive ? 'false' : 'true');
 
-      if (!animate || this.reducedMotion) {
+      if (!animate) {
         sp.x.snap(pose.x);
         sp.y.snap(pose.y);
         sp.rot.snap(pose.rot);
@@ -298,7 +305,7 @@ export class CertificateDeck {
     }
 
     this._renderAllCards();
-    if (animate && !this.reducedMotion) this._startPhysics();
+    if (animate) this._startPhysics();
   }
 
   _startPhysics() {
@@ -308,7 +315,7 @@ export class CertificateDeck {
   }
 
   _tickPhysics(now) {
-    const dt = (now - this.lastPhysicsTime) / 1000;
+    const dt = Math.max(0, (now - this.lastPhysicsTime) / 1000);
     this.lastPhysicsTime = now;
 
     let anyMoving = false;
@@ -480,26 +487,25 @@ export class CertificateDeck {
     const outgoingEl = this.cardEls[outgoingIdx];
 
     if (this.sound) this.sound.play('swipe');
+    if (outgoingSp.repositionTimer !== null) {
+      clearTimeout(outgoingSp.repositionTimer);
+      outgoingSp.repositionTimer = null;
+    }
 
     this.currentIndex = (this.currentIndex + 1) % this.total;
     this._syncUI();
 
-    if (this.reducedMotion) {
-      this._applyTargets(false);
-      this._restartAutoplay();
-      return;
-    }
-
     // Fly outgoing card cleanly off stage, then restack silently at back
-    const throwX = direction === 'right' ? 380 : -380;
+    const throwX = direction === 'right' ? 400 : -400;
     const throwRot = direction === 'right' ? 24 : -24;
     outgoingEl.style.zIndex = String(this.total + 5);
     outgoingEl.style.pointerEvents = 'none';
+    outgoingSp.exiting = true;
 
-    outgoingSp.x.setParams({ dampingRatio: 1.0, response: 0.34 });
-    outgoingSp.y.setParams({ dampingRatio: 1.0, response: 0.34 });
-    outgoingSp.rot.setParams({ dampingRatio: 1.0, response: 0.34 });
-    outgoingSp.opacity.setParams({ dampingRatio: 1.0, response: 0.24 });
+    outgoingSp.x.setParams({ dampingRatio: 1.0, response: 0.36 });
+    outgoingSp.y.setParams({ dampingRatio: 1.0, response: 0.36 });
+    outgoingSp.rot.setParams({ dampingRatio: 1.0, response: 0.36 });
+    outgoingSp.opacity.setParams({ dampingRatio: 1.0, response: 0.26 });
 
     outgoingSp.x.setTarget(throwX, releaseVx || (direction === 'right' ? 950 : -950));
     outgoingSp.y.setTarget(24, releaseVy);
@@ -528,12 +534,14 @@ export class CertificateDeck {
       sp.rot.setTarget(pose.rot);
       sp.scale.setTarget(pose.scale);
       sp.opacity.setTarget(pose.opacity);
+      sp.exiting = false;
     }
 
     this._startPhysics();
 
-    // Reposition dismissed card to back of deck once faded out
-    setTimeout(() => {
+    // Reposition dismissed card to back of deck once faded out, then fade in smoothly
+    outgoingSp.repositionTimer = setTimeout(() => {
+      outgoingSp.repositionTimer = null;
       if (this.currentIndex === outgoingIdx) return;
       const backDist = (outgoingIdx - this.currentIndex + this.total) % this.total;
       const backPose = this._restingPose(backDist);
@@ -542,24 +550,26 @@ export class CertificateDeck {
       outgoingSp.y.snap(backPose.y);
       outgoingSp.rot.snap(backPose.rot);
       outgoingSp.scale.snap(backPose.scale);
-      outgoingSp.opacity.snap(backPose.opacity);
+      outgoingSp.opacity.snap(0);
+      outgoingSp.opacity.setTarget(backPose.opacity);
+      outgoingSp.exiting = false;
       this._renderAllCards();
-    }, 260);
+      this._startPhysics();
+    }, 300);
 
     this._restartAutoplay();
   }
 
   prev() {
+    this._clearRepositionTimers();
     if (this.sound) this.sound.play('tick');
     this.currentIndex = (this.currentIndex - 1 + this.total) % this.total;
 
-    if (!this.reducedMotion) {
-      const incoming = this.springs[this.currentIndex];
-      incoming.x.snap(-260);
-      incoming.y.snap(16);
-      incoming.rot.snap(-18);
-      incoming.opacity.snap(0);
-    }
+    const incoming = this.springs[this.currentIndex];
+    incoming.x.snap(-260);
+    incoming.y.snap(16);
+    incoming.rot.snap(-18);
+    incoming.opacity.snap(0);
 
     this._applyTargets(true);
     this._syncUI();
@@ -568,6 +578,7 @@ export class CertificateDeck {
 
   goTo(index) {
     if (index < 0 || index >= this.total || index === this.currentIndex) return;
+    this._clearRepositionTimers();
     if (this.sound) this.sound.play('tick');
     this.currentIndex = index;
     this._applyTargets(true);
@@ -673,6 +684,7 @@ export class CertificateDeck {
   }
 
   destroy() {
+    this._clearRepositionTimers();
     this._pauseAutoplay();
     if (this.physicsRafId !== null) cancelAnimationFrame(this.physicsRafId);
     this.lightbox.destroy();

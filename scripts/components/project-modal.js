@@ -180,19 +180,12 @@ export class ProjectModal {
     this.currentSlide = wrapped;
 
     const targetX = -this.currentSlide * (this.slideWidth || 1);
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduced) {
-      this.xSpring.snap(targetX);
-      this._renderTrack();
-    } else {
-      this.xSpring.setParams({
-        dampingRatio: Math.abs(releaseVelocity) > 250 ? 0.88 : 1.0,
-        response: 0.36
-      });
-      this.xSpring.setTarget(targetX, releaseVelocity);
-      this._startSpring();
-    }
+    this.xSpring.setParams({
+      dampingRatio: Math.abs(releaseVelocity) > 250 ? 0.88 : 1.0,
+      response: 0.36
+    });
+    this.xSpring.setTarget(targetX, releaseVelocity);
+    this._startSpring();
 
     if (changed && this.sound) this.sound.play('tick');
     this._updateDots();
@@ -212,7 +205,7 @@ export class ProjectModal {
   }
 
   _tickSpring(now) {
-    const dt = (now - this.lastFrameTime) / 1000;
+    const dt = Math.max(0, (now - this.lastFrameTime) / 1000);
     this.lastFrameTime = now;
     const moving = this.xSpring.step(dt);
     this._renderTrack();

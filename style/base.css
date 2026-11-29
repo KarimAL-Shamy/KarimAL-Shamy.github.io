@@ -310,7 +310,7 @@ a,
   pointer-events: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .cert-card:hover .cert-img-scrim {
     opacity: 1;
   }
@@ -534,6 +534,7 @@ a,
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .modal-carousel {
@@ -593,6 +594,16 @@ a,
   align-items: center;
   justify-content: center;
   border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+@media (any-hover: hover) {
+  .modal-nav-btn:hover {
+    background: rgba(4, 194, 201, 0.9);
+    border-color: #04c2c9;
+    color: #071018;
+    transform: translateY(-50%) scale(1.06);
+  }
 }
 
 .modal-nav-btn--prev {
@@ -744,34 +755,8 @@ a,
 .hero-stagger-4 { animation-delay: 220ms; }
 
 /* ==========================================================================
-   Reduced Motion & Reduced Transparency (Apple + Emil mandatory accessibility)
+   Reduced Transparency (Apple + Emil mandatory accessibility)
    ========================================================================== */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .hero-stagger {
-    opacity: 1;
-    animation: none;
-  }
-
-  .modal-dialog {
-    transform: none !important;
-    transition: opacity 180ms ease;
-  }
-
-  .filter-tabs-active {
-    transition: none;
-  }
-
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto;
-  }
-}
-
 @media (prefers-reduced-transparency: reduce) {
   .site-nav,
   .modal-backdrop,

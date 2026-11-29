@@ -1,11 +1,11 @@
 /**
  * @file typed-greeting.js
  * @description Lightweight multilingual greeting cycler replacing 33KB Typed.js.
- * Respects prefers-reduced-motion and pauses when tab is backgrounded.
+ * Runs continuously and pauses when the tab is backgrounded.
  */
 
 export class TypedGreeting {
-  constructor(element, strings, { typeMs = 85, deleteMs = 45, holdMs = 1400, startDelayMs = 400 } = {}) {
+  constructor(element, strings, { typeMs = 80, deleteMs = 42, holdMs = 1300, startDelayMs = 220 } = {}) {
     this.el = element;
     this.strings = strings;
     this.typeMs = typeMs;
@@ -20,11 +20,7 @@ export class TypedGreeting {
 
     if (!this.el || !this.strings || !this.strings.length) return;
 
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      this.el.textContent = this.strings[0];
-      return;
-    }
+    this.el.textContent = '';
 
     this._onVisibility = this._onVisibility.bind(this);
     document.addEventListener('visibilitychange', this._onVisibility);

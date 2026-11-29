@@ -185,7 +185,7 @@ a {
   transform: scale(0.95);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .cell:hover:not(:disabled) {
     border-color: var(--cyan);
     background: rgba(4, 194, 201, 0.08);
@@ -259,7 +259,7 @@ a {
   transform: scale(0.97);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) {
   .back-pill:hover {
     background: var(--cyan);
     color: #071018;
@@ -333,11 +333,5 @@ a {
   .sidebar {
     width: 100%;
     max-width: 320px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .modal-box {
-    transform: none;
   }
 }

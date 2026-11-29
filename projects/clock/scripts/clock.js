@@ -20,9 +20,6 @@ export class PolarClock {
     this.isPaused = false;
     this.frozenDate = null;
     this.rafId = null;
-    this.reducedMotion = Boolean(
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
 
     this._tick = this._tick.bind(this);
     this._onVisibility = this._onVisibility.bind(this);
@@ -115,30 +112,22 @@ export class PolarClock {
     const hours = now.getHours();
     const minutes = now.getMinutes();
     const seconds = now.getSeconds();
-    const ms = this.reducedMotion ? 0 : now.getMilliseconds();
+    const ms = now.getMilliseconds();
 
     const secFrac = (seconds + ms / 1000) / 60;
     const minFrac = (minutes + secFrac) / 60;
     const hrFrac = ((hours % 12) + minFrac) / 12;
     const msFrac = ms / 1000;
 
-    // Subtle polar reference tracks
+    // Active polar arcs only (no unfilled background tracks)
     const rings = [
-      { radius: 158, width: 4, frac: secFrac, color: '#f43f82', track: 'rgba(244, 63, 130, 0.14)' },
-      { radius: 140, width: 7, frac: minFrac, color: '#04c2c9', track: 'rgba(4, 194, 201, 0.14)' },
-      { radius: 120, width: 9, frac: hrFrac, color: '#34d399', track: 'rgba(52, 211, 153, 0.14)' },
-      { radius: 56, width: 2.5, frac: msFrac, color: 'rgba(241, 245, 249, 0.85)', track: 'rgba(255, 255, 255, 0.08)' }
+      { radius: 158, width: 4, frac: secFrac, color: '#f43f82' },
+      { radius: 140, width: 7, frac: minFrac, color: '#04c2c9' },
+      { radius: 120, width: 9, frac: hrFrac, color: '#34d399' },
+      { radius: 62, width: 2.5, frac: msFrac, color: 'rgba(241, 245, 249, 0.85)' }
     ];
 
     rings.forEach((ring) => {
-      // Background track
-      ctx.beginPath();
-      ctx.arc(0, 0, ring.radius, 0, TWO_PI);
-      ctx.strokeStyle = ring.track;
-      ctx.lineWidth = ring.width;
-      ctx.stroke();
-
-      // Active trigonometric arc
       const endAngle = START_ANGLE + Math.max(0.002, ring.frac) * TWO_PI;
       ctx.beginPath();
       ctx.arc(0, 0, ring.radius, START_ANGLE, endAngle);
@@ -151,7 +140,7 @@ export class PolarClock {
       const hx = Math.cos(endAngle) * ring.radius;
       const hy = Math.sin(endAngle) * ring.radius;
       ctx.beginPath();
-      ctx.arc(hx, hy, ring.width * 0.65, 0, TWO_PI);
+      ctx.arc(hx, hy, ring.width * 0.6, 0, TWO_PI);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
     });
