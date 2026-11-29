@@ -1,0 +1,800 @@
+/**
+ * @file base.css
+ * @description Shared design-engineering foundation for both previews.
+ * Implements Emil Kowalski motion tokens, Apple fluid material rules,
+ * mobile-native platform fixes, and break-ui resilience guards.
+ */
+
+:root {
+  /* Emil Kowalski sanctioned motion curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --dur-press: 120ms;
+  --dur-fast: 180ms;
+  --dur-ui: 240ms;
+  --dur-modal: 260ms;
+
+  --radius-pill: 999px;
+}
+
+/* ==========================================================================
+   Reset & Mobile-Native Platform Baseline
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Mobile-native control ergonomics: instant taps + no long-press label selection.
+   Body text stays selectable so visitors can copy emails or bio snippets. */
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring, #0052cc);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon-svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+/* Break-UI resilience defaults */
+.tabular-nums,
+.exp-period,
+.cert-date,
+.cert-counter {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Skip link for keyboard accessibility */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+}
+
+/* ==========================================================================
+   Shared Tactile Press Feedback (Emil + Apple: instant on pointer-down)
+   ========================================================================== */
+.btn,
+.filter-tab,
+.skill-filter-btn,
+.cert-ctrl-btn,
+.cert-view-btn,
+.icon-btn,
+.theme-toggle,
+.copy-btn {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.btn:active,
+.filter-tab:active,
+.skill-filter-btn:active,
+.cert-ctrl-btn:active,
+.cert-view-btn:active,
+.icon-btn:active,
+.theme-toggle:active,
+.copy-btn:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================================
+   Clip-Path Synchronized Filter Tabs (Emil RECIPES.md)
+   ========================================================================== */
+.filter-tabs-shell {
+  position: relative;
+  display: inline-grid;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filter-tabs-shell::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-tabs-base,
+.filter-tabs-active {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.filter-tabs-active {
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  border-radius: var(--radius-pill);
+  transition: clip-path var(--dur-ui) var(--ease-in-out);
+  will-change: clip-path;
+}
+
+.filter-tab {
+  position: relative;
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.filter-tab--clone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   3D Fanned Certificate Deck Stage (Shared Physics Surface)
+   ========================================================================== */
+.cert-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.cert-perspective {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 460px;
+  perspective: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cert-deck {
+  position: relative;
+  width: min(350px, calc(100vw - 44px));
+  height: 420px;
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cert-deck[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.cert-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: 50% 88%;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.cert-swipe-badge {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 25;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.cert-swipe-badge--left {
+  left: -8px;
+}
+
+.cert-swipe-badge--right {
+  right: -8px;
+}
+
+.cert-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 196px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cert-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.cert-img-scrim {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.52);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cert-card:hover .cert-img-scrim {
+    opacity: 1;
+  }
+}
+
+.cert-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.cert-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  margin-bottom: 8px;
+}
+
+.cert-issuer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.cert-title {
+  margin: 0 0 2px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cert-course {
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+
+.cert-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.cert-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.cert-view-btn {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cert-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+}
+
+.cert-ctrl-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cert-ctrl-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cert-progress-ring {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  transform: rotate(-90deg);
+}
+
+.cert-ring-bg {
+  opacity: 0.18;
+}
+
+.cert-ring-indicator {
+  transition: stroke-dashoffset 80ms linear;
+}
+
+.cert-ctrl-divider {
+  width: 1px;
+  height: 20px;
+  opacity: 0.2;
+}
+
+.cert-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cert-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  padding: 0;
+  transition:
+    width var(--dur-ui) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+
+.cert-dot.is-active {
+  width: 22px;
+}
+
+.cert-counter {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.cert-hint {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   Accessible Modals & Lightbox (Centered scale(0.96) -> 1, NEVER scale(0))
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px))
+    calc(16px + env(safe-area-inset-right, 0px))
+    calc(16px + env(safe-area-inset-bottom, 0px))
+    calc(16px + env(safe-area-inset-left, 0px));
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-modal) var(--ease-out),
+    visibility 0s linear var(--dur-modal);
+}
+
+.modal-overlay[data-open='true'] {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--dur-modal) var(--ease-out),
+    visibility 0s linear 0s;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 15, 28, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.modal-dialog {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 740px;
+  max-height: min(90dvh, 840px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform-origin: center;
+  transform: scale(0.96);
+  opacity: 0;
+  transition:
+    transform var(--dur-modal) var(--ease-out),
+    opacity var(--dur-modal) var(--ease-out);
+}
+
+.modal-overlay[data-open='true'] .modal-dialog {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-carousel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0b0f19;
+  touch-action: pan-y;
+}
+
+.modal-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  will-change: transform;
+}
+
+.modal-track:active {
+  cursor: grabbing;
+}
+
+.modal-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b0f19;
+}
+
+.modal-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.modal-slide--contain img {
+  object-fit: contain;
+  background: #000000;
+}
+
+.modal-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.modal-nav-btn--prev {
+  left: 12px;
+}
+
+.modal-nav-btn--next {
+  right: 12px;
+}
+
+.modal-dots {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+}
+
+.modal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) ease;
+}
+
+.modal-dot.is-active {
+  background: #ffffff;
+  transform: scale(1.25);
+}
+
+.modal-content {
+  padding: 24px 28px 28px;
+  text-align: left;
+}
+
+.modal-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.modal-title {
+  margin: 0 0 14px;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.modal-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.modal-bullets {
+  margin: 0 0 22px;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  line-height: 1.6;
+  font-size: 0.94rem;
+}
+
+.modal-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Certificate Lightbox Dialog */
+.cert-lightbox-dialog {
+  max-width: 880px;
+}
+
+.cert-lightbox-media {
+  background: #0a0f1c;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 68dvh;
+}
+
+.cert-lightbox-media img {
+  max-height: 62dvh;
+  width: auto;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.cert-lightbox-footer {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.cert-lightbox-footer h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.cert-lightbox-footer p {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+/* ==========================================================================
+   Hero Entry Orchestration (Single tasteful mount reveal — frontend-design)
+   ========================================================================== */
+@keyframes heroMount {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-stagger {
+  opacity: 0;
+  animation: heroMount 360ms var(--ease-out) forwards;
+}
+
+.hero-stagger-1 { animation-delay: 40ms; }
+.hero-stagger-2 { animation-delay: 100ms; }
+.hero-stagger-3 { animation-delay: 160ms; }
+.hero-stagger-4 { animation-delay: 220ms; }
+
+/* ==========================================================================
+   Reduced Motion & Reduced Transparency (Apple + Emil mandatory accessibility)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-stagger {
+    opacity: 1;
+    animation: none;
+  }
+
+  .modal-dialog {
+    transform: none !important;
+    transition: opacity 180ms ease;
+  }
+
+  .filter-tabs-active {
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-nav,
+  .modal-backdrop,
+  .modal-nav-btn,
+  .modal-dots {
+    backdrop-filter: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .cert-perspective {
+    height: 440px;
+  }
+
+  .cert-deck {
+    height: 405px;
+  }
+
+  .cert-img-wrap {
+    height: 175px;
+  }
+
+  .modal-content {
+    padding: 20px 18px 22px;
+  }
+}

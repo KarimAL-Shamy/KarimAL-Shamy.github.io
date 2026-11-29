@@ -1,118 +1,82 @@
 # Karim Hassan — Computer Engineering Portfolio
 
-[![GitHub Pages](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge&logo=github)](https://karimal-shamy.github.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+[![Live Site](https://img.shields.io/badge/Live-Demo-04c2c9?style=for-the-badge&logo=github)](https://karimal-shamy.github.io/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/karim-hassan-ab6860188/)
 
-> High-performance, accessible, and responsive personal portfolio showcasing software engineering projects, algorithmic visualizers, embedded systems experience, technical certifications, and engineering capabilities.
+Zero-build, dependency-free personal portfolio built with **Semantic HTML5**, **Modular CSS3**, and **Vanilla ES Modules**. Showcases cloud data engineering, full-stack software architecture, embedded robotics, verified credentials, and four interactive algorithmic web applications.
 
 ---
 
-## 🌟 Interactive Showcase & Features
+## Architecture & Engineering Principles
 
-### 1. 3D Fanned-Deck Certificate Carousel
-- **Gestural Physics**: Authentically mimics a physical hand-held deck of cards with smooth rotation, dynamic un-fanning on pull, and flick/swipe dismissal.
-- **Micro-Tactile Audio Synthesis**: Uses the Web Audio API (`SoundService`) to synthesize subtle frequencies on swipe, snap, and navigation clicks without external media assets.
-- **Circular SVG Progress Timer**: Real-time circular autoplay timer with pause-on-hover and background tab auto-pausing via `visibilitychange`.
-- **Certificate Lightbox Modal**: High-resolution image preview with metadata display, keyboard accessibility (`Escape`), and background scroll locking.
-
-### 2. Algorithmic Demonstration Suite
-- **Pathfinding & Search Visualizer**: Interactive grid animator comparing **A\* Search** (with Manhattan, Euclidean, and Octile heuristics) and **Breadth-First Search (BFS)** across multi-size agent footprints (1x1, 2x2, 3x3) with precomputed sector connectivity.
-- **Sorting Visualizer**: Web-based animator illustrating real-time comparisons and array swaps for Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, and Heap Sort.
-- **Dynamic Mathematical Clock**: Canvas clock developed with polar coordinates in p5.js, animating smooth trigonometric radial arcs for hours, minutes, seconds, and milliseconds.
-- **Tic Tac Toe GUI Game**: Interactive desktop-styled turn-based game featuring object-oriented game logic and score tracking.
-
-### 3. Generative Hero Particle System
-- Interactive vector canvas built with **Pt.js**, animating responsive floating point geometries and mouse-proximity line segment illumination.
-- Integrated with `IntersectionObserver` to automatically halt animation loops when out of viewport, preserving device battery and GPU resources.
-
-### 4. Interactive Skills Matrix & Category Filter
-- Categorized skill bars and tech badges (Languages, Frameworks, Tools) with smooth opacity highlighting and category switching.
-
-### 5. Multi-Language Terminal Typing
-- Animated developer terminal prompt powered by Typed.js, featuring localized greetings in English, French, and Arabic.
-
-### 6. Theme Switching & Persistence
-- Intelligent dark/light theme detection defaulting to visitor's operating system setting (`prefers-color-scheme: dark`) with manual toggle and `localStorage` persistence.
+- **Zero Legacy Runtime Dependencies**: No jQuery, MixItUp, Waypoints, Pt.js, Typed.js, or p5.js — deploys straight to GitHub Pages with zero build step.
+- **Single Source of Truth**: Immutable frozen content model in [`scripts/data/portfolio-data.js`](scripts/data/portfolio-data.js) drives every section declaratively.
+- **Fluid Spring Physics (`scripts/core/spring.js`)**: Interruptible spring solver parameterized by Apple's `(dampingRatio, response)` model with pointer velocity handoff, exponential momentum projection, and boundary rubber-banding.
+- **Motion Discipline (`style/base.css`)**: Sanctioned custom easing curves (`--ease-out`, `--ease-in-out`, `--ease-drawer`), instant `:active` tactile press feedback, synchronized `clip-path: inset(...)` filter tabs, `scale(0.96)` modal entry, and strict `@media (hover: hover) and (pointer: fine)` hover gating.
+- **Mobile-Native Platform Layer**: `100svh` hero / `100dvh` app shells, `viewport-fit=cover` + `env(safe-area-inset-*)`, dynamic light/dark `<meta name="theme-color">`, `touch-action: manipulation` on controls, `pan-y` on carousels, and `overscroll-behavior: contain` inside modals.
+- **Accessibility (WCAG 2.1 AA)**: WAI-ARIA dialog and carousel semantics, modal focus trapping + restoration, keyboard navigation, `prefers-reduced-motion`, and `prefers-reduced-transparency` compliance.
 
 ---
 
-## 🛠️ Software Engineering Methodologies & Clean Code
+## Interactive Live Demos
 
-| Principle | Implementation Details |
-|---|---|
-| **Single Responsibility Principle (SRP)** | Modular controllers (`NavigationController`, `ThemeController`, `PortfolioFilterController`, `SkillsMatrixController`, `ProjectModalController`, `CertificateDeckCarousel`, `SoundService`, `CertificateLightbox`). |
-| **Single Source of Truth** | Centralized project and certificate metadata dictionaries; unified modal lifecycle management. |
-| **Defensive Programming** | Boundary checks, fallback clipboard execution (`document.execCommand`), existence guards on DOM queries and external libraries. |
-| **Performance Optimization** | `requestAnimationFrame` loop throttling, debounced resize observers, hardware-accelerated CSS 3D transforms (`translate3d`, `rotate`, `scale`). |
-| **Accessibility (WCAG 2.1)** | Semantic HTML5 structure, ARIA roles (`role="region"`, `role="dialog"`, `role="group"`, `aria-roledescription="carousel"`), keyboard navigation (`Escape`, `ArrowLeft`, `ArrowRight`, `Tab` focus trapping), and `prefers-reduced-motion` compliance. |
-| **Security & Hygiene** | All external links hardened with `rel="noopener noreferrer"`; sanitized DOM operations avoiding vulnerable string injection. |
+| Project | Path | Engineering Highlights |
+| --- | --- | --- |
+| **Pathfinding & Search Visualizer** | [`projects/pathfinding/`](projects/pathfinding/index.html) | A* (A2) & BFS (A1) with Binary Min-Heap, multi-size agent footprints (1×1, 2×2, 3×3), precomputed cardinal connectedness sectors, unified Pointer Events, translucent floating panels, and live telemetry HUD. |
+| **Sorting Visualizer** | [`projects/sorting/`](projects/sorting/index.html) | Pure ES generator implementations of Bubble, Selection, Insertion, Merge, Quick, and Heap sort with pausable/cancellable `rAF` playback, GPU `scaleY` bars, and live comparisons/writes telemetry. |
+| **Dynamic Mathematical Clock** | [`projects/clock/`](projects/clock/index.html) | Zero-dependency HiDPI Canvas2D trigonometric polar clock with smooth radial trajectories, 12h/24h toggle, pause-to-inspect mode, and live polar angle telemetry (`θ`). |
+| **Tic Tac Toe** | [`projects/tictactoe/`](projects/tictactoe/index.html) | Pure OOP `TicTacToeEngine` with Local 2-Player and Unbeatable Minimax AI modes, arrow-key board navigation, and accessible win/draw dialogs. |
 
 ---
 
-## 📂 Project Architecture
+## Directory Structure
 
 ```plaintext
 Portfolio-Website/
-├── index.html                   # Semantic HTML5 entry page with meta, OpenGraph, and ARIA markup
-├── favicon.ico                  # Site favicon
-├── README.md                    # Project documentation
+├── index.html
+├── README.md
 ├── Resume/
-│   └── Resume_Karim.pdf         # Current Resume / CV
-├── scripts/
-│   ├── index.js                 # Modular controllers (Navigation, Theme, Filter, Skills, Clipboard)
-│   ├── modal.js                 # Project details modal dialog and gesture screenshot carousel
-│   ├── cert-carousel.js         # Production-grade 3D fanned-deck certificate carousel & lightbox
-│   ├── canvas.js                # Generative Pt.js particle animation for hero section
-│   ├── jquery.min.js            # DOM utility
-│   ├── jquery.mixitup.min.js     # Grid filtering engine
-│   ├── jquery.waypoints.min.js  # Scroll entrance animation triggers
-│   ├── pt.min.js                # Canvas point-math library
-│   └── typed.js                 # Typing terminal animator
+│   └── Resume_Karim.pdf
 ├── style/
-│   └── style.css                # Comprehensive responsive stylesheet (Light/Dark themes)
-├── img/
-│   ├── certificates/            # High-resolution technical certificate previews
-│   ├── slides/                  # Project detail screenshots
-│   └── logos/                   # Organization, university, and asset brand icons
+│   ├── base.css                 # Motion tokens, mobile-native baseline, modal & 3D deck mechanics
+│   └── portfolio.css            # Midnight & Cyan theme tokens and responsive layouts
+├── scripts/
+│   ├── app.js                   # Composition root & safe declarative renderer
+│   ├── data/
+│   │   └── portfolio-data.js    # Immutable Single Source of Truth content model
+│   ├── core/
+│   │   ├── spring.js            # Spring solver, velocity tracker, momentum projection, rubber-banding
+│   │   ├── sound.js             # Synthesized Web Audio micro-feedback
+│   │   ├── theme.js             # System-aware light/dark toggle + dynamic theme-color meta
+│   │   └── clipboard.js         # Async Clipboard API with fallback
+│   └── components/
+│       ├── hero-canvas.js       # Zero-dependency Canvas2D interactive geometric network
+│       ├── typed-greeting.js    # Lightweight multilingual greeting cycler
+│       ├── navigation.js        # IntersectionObserver scroll-spy & mobile drawer
+│       ├── filter-tabs.js       # Clip-path synchronized category filter tabs
+│       ├── skills-filter.js     # Interactive skill domain filter
+│       ├── project-modal.js     # Accessible modal + spring swipe screenshot carousel
+│       └── cert-deck.js         # Interruptible spring-physics 3D fanned certificate deck & lightbox
 └── projects/
-    ├── pathfinding/             # A* & BFS heuristic search visualizer application
-    ├── sorting/                 # Sorting algorithm animation tool
-    ├── clock/                   # Dynamic polar coordinate trigonometric clock
-    └── tictactoe/               # Interactive GUI game application
+    ├── pathfinding/
+    ├── sorting/
+    ├── clock/
+    └── tictactoe/
 ```
 
 ---
 
-## 🚀 Running Locally
+## Running Locally
 
-Because this project is built using standard web technologies with no compilation steps required:
+```bash
+python -m http.server 8000
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/KarimAL-Shamy/KarimAL-Shamy.github.io.git
-   cd KarimAL-Shamy.github.io
-   ```
-
-2. **Open in any browser or launch a static server:**
-   ```bash
-   # Using Python 3:
-   python -m http.server 8000
-   ```
-   Navigate to `http://localhost:8000` in your web browser.
+Then open `http://localhost:8000` in your browser (note: ES modules require serving over HTTP rather than `file://`).
 
 ---
 
-## 👤 Author
+## Author
 
-**Karim Hassan**  
-- **Major**: Computer Engineering, Memorial University of Newfoundland (MUN)  
-- **GitHub**: [@KarimAL-Shamy](https://github.com/KarimAL-Shamy)  
-- **LinkedIn**: [Karim Hassan](https://www.linkedin.com/in/karim-hassan-ab6860188/)  
-- **Email**: [Kshassan@mun.ca](mailto:Kshassan@mun.ca)  
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
+**Karim Hassan** — Computer Engineering, Memorial University of Newfoundland  
+[GitHub](https://github.com/KarimAL-Shamy) · [LinkedIn](https://www.linkedin.com/in/karim-hassan-ab6860188/) · [Kshassan@mun.ca](mailto:Kshassan@mun.ca)

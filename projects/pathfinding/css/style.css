@@ -6,17 +6,18 @@
 
 :root {
   --bg-dark: #070a13;
-  --bg-panel: rgba(13, 19, 33, 0.82);
-  --bg-panel-hover: rgba(17, 24, 39, 0.92);
+  --bg-panel: rgba(13, 19, 33, 0.84);
+  --bg-panel-hover: rgba(17, 24, 39, 0.94);
   --border-glass: rgba(255, 255, 255, 0.12);
   --border-focus: rgba(4, 194, 201, 0.6);
   --accent-teal: #04c2c9;
-  --accent-teal-glow: rgba(4, 194, 201, 0.4);
+  --accent-teal-glow: rgba(4, 194, 201, 0.35);
   --accent-emerald: #10b981;
   --accent-rose: #f43f5e;
   --accent-amber: #f59e0b;
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -26,55 +27,68 @@
   padding: 0;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
 body.fullscreen-app {
   background-color: var(--bg-dark);
   color: var(--text-main);
   font-family: var(--font-family);
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   position: relative;
   user-select: none;
   -webkit-font-smoothing: antialiased;
 }
 
+button, a {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* Fullscreen Canvas Container */
 #canvas_container {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   z-index: 1;
   cursor: crosshair;
   background: var(--bg-dark);
+  touch-action: none;
 }
 
 #canvas_container canvas {
   display: block;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
 
 /* Common Translucent Floating Panel */
 .floating-panel {
   position: fixed;
   background: var(--bg-panel);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--border-glass);
   border-radius: 14px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
   color: var(--text-main);
   z-index: 90;
-  transition: opacity 0.25s ease, transform 0.25s ease, max-height 0.3s ease;
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
 }
 
 /* Top Navigation (Back Button & Zen Toggle) */
 .top-nav-wrap {
   position: fixed;
-  top: 14px;
-  left: 14px;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  left: calc(14px + env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   gap: 8px;
@@ -94,18 +108,30 @@ body.fullscreen-app {
   border: 1px solid rgba(4, 194, 201, 0.45);
   border-radius: 20px;
   background: rgba(11, 15, 25, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    transform 120ms var(--ease-out),
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
 }
 
-.floating-btn:hover {
-  background: var(--accent-teal);
-  color: #070a13;
-  box-shadow: 0 0 18px var(--accent-teal-glow);
-  transform: translateY(-1px);
+.floating-btn:active,
+.floating-pill-launcher:active,
+.btn:active,
+.panel-toggle-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .floating-btn:hover {
+    background: var(--accent-teal);
+    color: #070a13;
+    box-shadow: 0 0 18px var(--accent-teal-glow);
+  }
 }
 
 .floating-btn.icon-btn {
@@ -118,8 +144,8 @@ body.fullscreen-app {
   position: fixed;
   z-index: 95;
   background: rgba(13, 19, 33, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid rgba(4, 194, 201, 0.45);
   color: var(--accent-teal);
   border-radius: 24px;
@@ -131,14 +157,19 @@ body.fullscreen-app {
   gap: 6px;
   cursor: pointer;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-  transition: all 0.2s ease;
+  transition:
+    transform 120ms var(--ease-out),
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
 }
 
-.floating-pill-launcher:hover {
-  background: var(--accent-teal);
-  color: #070a13;
-  box-shadow: 0 0 16px var(--accent-teal-glow);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .floating-pill-launcher:hover {
+    background: var(--accent-teal);
+    color: #070a13;
+    box-shadow: 0 0 16px var(--accent-teal-glow);
+  }
 }
 
 .floating-pill-launcher.top-center {
@@ -599,10 +630,57 @@ body.zen-mode #pill_open_info {
   transform: scale(0.95) !important;
 }
 
-/* Responsive adjustments */
+/* Responsive adjustments & mobile-native polish */
+.hud-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.floating-pill-launcher.top-center {
+  top: calc(14px + env(safe-area-inset-top, 0px));
+}
+
+#floating_hud {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: calc(14px + env(safe-area-inset-left, 0px));
+}
+
+#floating_info,
+.floating-pill-launcher.bottom-right {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  right: calc(14px + env(safe-area-inset-right, 0px));
+}
+
+@media (pointer: coarse) {
+  .control-select {
+    font-size: 16px;
+  }
+}
+
 @media (max-width: 1024px) {
   #floating_controls {
-    left: 14px;
-    top: 60px;
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    top: calc(60px + env(safe-area-inset-top, 0px));
+    max-width: calc(100vw - 28px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-panel,
+  .floating-btn,
+  .floating-pill-launcher {
+    transition: opacity 160ms ease;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .floating-panel,
+  .floating-btn,
+  .floating-pill-launcher {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #0d1321;
   }
 }
